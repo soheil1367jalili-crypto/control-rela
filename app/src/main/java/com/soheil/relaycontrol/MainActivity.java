@@ -449,7 +449,7 @@ public class MainActivity extends Activity {
             paint.setStyle(Paint.Style.FILL);
             for(int i=0;i<xs.length;i++){ if(i==0||i==xs.length-1||i%Math.max(1,xs.length/5)==0){paint.setColor(0xffeaf6ff);canvas.drawCircle(xs[i],ys[i],dp(3.2f),paint);paint.setColor(sensor==1?0xff48d2bb:0xffffbd68);canvas.drawCircle(xs[i],ys[i],dp(1.8f),paint);} }
 
-            paint.setTextSize(dp(8)); paint.setTextColor(0xff91a4bd); paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(dp(8)); paint.setColor(0xff91a4bd); paint.setTextAlign(Paint.Align.CENTER);
             int[] indexes = nums.size()==1 ? new int[]{0} : new int[]{0,nums.size()/2,nums.size()-1};
             for(int idx:indexes){
                 String label = stamps.get(idx)>0 ? timeFmt.format(new java.util.Date(stamps.get(idx))) : "قدیمی";
