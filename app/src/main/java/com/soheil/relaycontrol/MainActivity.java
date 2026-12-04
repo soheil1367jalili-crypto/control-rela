@@ -37,7 +37,8 @@ public class MainActivity extends Activity {
     private Button[] onButtons = new Button[4];
     private Button[] offButtons = new Button[4];
     private Button[] timerButtons = new Button[2];
-    private Button memoryOnButton, memoryOffButton;
+    private Button memoryOnButton, memoryOffButton, groupOnButton, groupOffButton;
+    private TextView temp1Stats, temp2Stats;
     private final ArrayList<Button> smsButtons = new ArrayList<>();
     private TemperatureChart chart1, chart2;
     private String phone = "";
@@ -77,8 +78,8 @@ public class MainActivity extends Activity {
     private Button button(String value, int color) {
         Button b = new Button(this); b.setText(value); b.setTextColor(Color.WHITE); b.setTextSize(13);
         b.setAllCaps(false); b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setBackground(shape(color, darker(color), 0)); b.setPadding(dp(8), 0, dp(8), 0);
-        b.setMinHeight(dp(44)); b.setStateListAnimator(null);
+        b.setBackground(shape(color, darker(color), 0xff40516a)); b.setPadding(dp(8), 0, dp(8), 0);
+        b.setMinHeight(dp(44)); b.setStateListAnimator(null); b.setElevation(dp(3)); b.setLetterSpacing(.015f);
         return b;
     }
 
@@ -102,7 +103,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout card() {
         LinearLayout c = vertical(); c.setPadding(dp(16), dp(15), dp(16), dp(15));
-        c.setBackground(shape(cardTop, cardBottom, 0xff263c5a));
+        c.setBackground(shape(cardTop, cardBottom, 0xff304763)); c.setElevation(dp(5));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(12);
         root.addView(c, lp); return c;
     }
@@ -121,7 +122,8 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 29) getWindow().getDecorView().setSystemUiVisibility(0);
         loadSettings();
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true);
-        root = vertical(); root.setPadding(dp(16), dp(16), dp(16), dp(26)); root.setBackgroundColor(bg);
+        root = vertical(); root.setPadding(dp(16), dp(16), dp(16), dp(30));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff081326, 0xff0b172b, 0xff07101f}));
         scroll.addView(root); setContentView(scroll);
         buildScreen(); requestSmsPermissions(); AppState.restoreTimers(this); handler.post(ticker);
     }
@@ -134,10 +136,10 @@ public class MainActivity extends Activity {
 
     private void buildScreen() {
         LinearLayout hero = vertical(); hero.setPadding(dp(18), dp(19), dp(18), dp(18));
-        hero.setBackground(shape(0xff183c5b, 0xff10243d, 0xff2e6687));
+        hero.setBackground(shape(0xff1a4968, 0xff10233d, 0xff4384a4)); hero.setElevation(dp(9));
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(-1, -2); heroLp.bottomMargin = dp(13); root.addView(hero, heroLp);
         TextView eyebrow = text("SMART RELAY CONTROL", 10, 0xff8adcf0); eyebrow.setLetterSpacing(.16f); hero.addView(eyebrow);
-        TextView title = text("مرکز کنترل هوشمند", 24, Color.WHITE); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); title.setPadding(0, dp(5), 0, dp(2)); hero.addView(title);
+        TextView title = text("مرکز کنترل هوشمند", 26, Color.WHITE); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); title.setPadding(0, dp(5), 0, dp(2)); hero.addView(title);
         TextView subtitle = text("مدیریت رله‌ها، پایش دما و زمان‌بندی دقیق", 12, 0xffc2d5e8); hero.addView(subtitle);
         addGap(hero, 13);
         LinearLayout heroStatus = horizontal();
@@ -160,7 +162,9 @@ public class MainActivity extends Activity {
 
         addSectionTitle("کنترل گروهی", "فرمان هم‌زمان برای رله‌های ۱ و ۲");
         LinearLayout group = card(); LinearLayout groupRow = horizontal();
-        Button allOn = button("روشن کردن هر دو", green), allOff = button("خاموش کردن هر دو", red);
+        groupOnButton = button("⏻   روشن کردن هر دو", 0xff26364d);
+        groupOffButton = button("◯   خاموش کردن هر دو", 0xff26364d);
+        Button allOn = groupOnButton, allOff = groupOffButton;
         groupRow.addView(allOn, new LinearLayout.LayoutParams(0, dp(48), 1));
         View spacer = new View(this); groupRow.addView(spacer, new LinearLayout.LayoutParams(dp(9), 1));
         groupRow.addView(allOff, new LinearLayout.LayoutParams(0, dp(48), 1)); group.addView(groupRow);
@@ -172,11 +176,13 @@ public class MainActivity extends Activity {
 
         addSectionTitle("پایش دما", "به‌روزرسانی کاملاً دستی؛ آخرین ۲۰ نمونه در نمودار ذخیره می‌شود");
         LinearLayout temps = card();
-        temp1View = text("", 19, Color.WHITE); temp1View.setTypeface(null, Typeface.BOLD); temps.addView(temp1View);
-        chart1 = new TemperatureChart(this, 1); LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, dp(112)); chartLp.topMargin = dp(7); temps.addView(chart1, chartLp);
+        temp1View = text("", 22, Color.WHITE); temp1View.setTypeface(null, Typeface.BOLD); temps.addView(temp1View);
+        temp1Stats = text("کمینه --°  •  بیشینه --°  •  آخرین ثبت --", 10, muted); temp1Stats.setPadding(0, dp(3), 0, 0); temps.addView(temp1Stats);
+        chart1 = new TemperatureChart(this, 1); LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, dp(190)); chartLp.topMargin = dp(8); temps.addView(chart1, chartLp);
         View divider = new View(this); divider.setBackgroundColor(0xff2a3e59); LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(-1, dp(1)); divLp.topMargin = dp(12); divLp.bottomMargin = dp(12); temps.addView(divider, divLp);
-        temp2View = text("", 19, Color.WHITE); temp2View.setTypeface(null, Typeface.BOLD); temps.addView(temp2View);
-        chart2 = new TemperatureChart(this, 2); LinearLayout.LayoutParams chart2Lp = new LinearLayout.LayoutParams(-1, dp(112)); chart2Lp.topMargin = dp(7); temps.addView(chart2, chart2Lp);
+        temp2View = text("", 22, Color.WHITE); temp2View.setTypeface(null, Typeface.BOLD); temps.addView(temp2View);
+        temp2Stats = text("کمینه --°  •  بیشینه --°  •  آخرین ثبت --", 10, muted); temp2Stats.setPadding(0, dp(3), 0, 0); temps.addView(temp2Stats);
+        chart2 = new TemperatureChart(this, 2); LinearLayout.LayoutParams chart2Lp = new LinearLayout.LayoutParams(-1, dp(190)); chart2Lp.topMargin = dp(8); temps.addView(chart2, chart2Lp);
         Button status = button("↻   دریافت آخرین وضعیت و دماها", 0xff167aa4);
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(-1, dp(50)); statusLp.topMargin = dp(14); temps.addView(status, statusLp);
         registerSmsButton(status); status.setOnClickListener(v -> sendSms("#RAVZ"));
@@ -184,7 +190,7 @@ public class MainActivity extends Activity {
         addSectionTitle("حافظه دستگاه", "وضعیت حافظه پس از پاسخ برد نمایش داده می‌شود");
         LinearLayout memory = card(); memoryView = text("وضعیت حافظه: نامشخص", 14, 0xffdce9f5); memory.addView(memoryView);
         LinearLayout memoryRow = horizontal(); memoryRow.setPadding(0, dp(10), 0, 0);
-        memoryOnButton = button("فعال‌سازی حافظه", red); memoryOffButton = button("غیرفعال‌سازی حافظه", red);
+        memoryOnButton = button("●   فعال‌سازی حافظه", 0xff26364d); memoryOffButton = button("○   غیرفعال‌سازی حافظه", 0xff26364d);
         memoryRow.addView(memoryOnButton, new LinearLayout.LayoutParams(0, dp(46), 1));
         View gap = new View(this); memoryRow.addView(gap, new LinearLayout.LayoutParams(dp(8), 1));
         memoryRow.addView(memoryOffButton, new LinearLayout.LayoutParams(0, dp(46), 1)); memory.addView(memoryRow);
@@ -220,7 +226,7 @@ public class MainActivity extends Activity {
             stateViews[i].setPadding(0, dp(7), 0, dp(9)); c.addView(stateViews[i]);
             LinearLayout controls = horizontal(); c.addView(controls);
             if (i < 2) {
-                onButtons[i] = button("روشن", red); offButtons[i] = button("خاموش", red);
+                onButtons[i] = button("⏻   روشن", 0xff26364d); offButtons[i] = button("◯   خاموش", 0xff26364d);
                 controls.addView(onButtons[i], new LinearLayout.LayoutParams(0, dp(45), 1));
                 View g = new View(this); controls.addView(g, new LinearLayout.LayoutParams(dp(8), 1));
                 controls.addView(offButtons[i], new LinearLayout.LayoutParams(0, dp(45), 1));
@@ -327,8 +333,8 @@ public class MainActivity extends Activity {
             int state = p.getInt("relay_state_" + (i + 1), -1);
             stateViews[i].setText(state == 1 ? "●  وضعیت تأییدشده: روشن" : state == 0 ? "●  وضعیت تأییدشده: خاموش" : "●  وضعیت: هنوز از برد دریافت نشده");
             stateViews[i].setTextColor(state == 1 ? 0xff83e2b5 : state == 0 ? 0xffff9ba7 : muted);
-            onButtons[i].setBackground(shape(state == 1 ? green : red, darker(state == 1 ? green : red), 0));
-            offButtons[i].setBackground(shape(state == 0 ? green : red, darker(state == 0 ? green : red), 0));
+            applyStateStyle(onButtons[i], state == 1 ? green : 0xff26364d, state == 1);
+            applyStateStyle(offButtons[i], state == 0 ? red : 0xff26364d, state == 0);
             long end = p.getLong("timer_end_" + (i + 1), 0L);
             if (end > 0) {
                 long remain = Math.max(0, end - System.currentTimeMillis());
@@ -337,12 +343,41 @@ public class MainActivity extends Activity {
         }
         temp1View.setText(tempNames[0] + "     " + p.getString("temp_1", "--") + " °C");
         temp2View.setText(tempNames[1] + "     " + p.getString("temp_2", "--") + " °C");
+        updateTemperatureStats(p, 1, temp1Stats);
+        updateTemperatureStats(p, 2, temp2Stats);
         String memoryState = p.getString("memory_state", "نامشخص");
         memoryView.setText("وضعیت حافظه: " + memoryState);
-        memoryOnButton.setBackground(shape("فعال".equals(memoryState) ? green : red, darker("فعال".equals(memoryState) ? green : red), 0));
-        memoryOffButton.setBackground(shape("غیرفعال".equals(memoryState) ? green : red, darker("غیرفعال".equals(memoryState) ? green : red), 0));
+        applyStateStyle(memoryOnButton, "فعال".equals(memoryState) ? green : 0xff26364d, "فعال".equals(memoryState));
+        applyStateStyle(memoryOffButton, "غیرفعال".equals(memoryState) ? red : 0xff26364d, "غیرفعال".equals(memoryState));
+        int s1 = p.getInt("relay_state_1", -1), s2 = p.getInt("relay_state_2", -1);
+        applyStateStyle(groupOnButton, s1 == 1 && s2 == 1 ? green : 0xff26364d, s1 == 1 && s2 == 1);
+        applyStateStyle(groupOffButton, s1 == 0 && s2 == 0 ? red : 0xff26364d, s1 == 0 && s2 == 0);
         lastReplyView.setText(p.getString("last_sms", "هنوز پاسخی از برد دریافت نشده است"));
         if (chart1 != null) chart1.invalidate(); if (chart2 != null) chart2.invalidate();
+    }
+
+    private void applyStateStyle(Button b, int color, boolean active) {
+        int edge = !active ? 0xff40516a : (Color.red(color) > Color.green(color) ? 0xffff8c98 : 0xff8adbc9);
+        b.setBackground(shape(color, darker(color), edge));
+        b.setTextColor(active ? Color.WHITE : 0xffaebbd0);
+        b.setElevation(active ? dp(6) : dp(1));
+    }
+
+    private void updateTemperatureStats(SharedPreferences p, int sensor, TextView target) {
+        if (target == null) return;
+        String history = p.getString("history_" + sensor, "");
+        String[] parts = history.isEmpty() ? new String[0] : history.split(",");
+        float min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
+        for (String part : parts) try { float v = Float.parseFloat(part.trim()); min = Math.min(min, v); max = Math.max(max, v); } catch (Exception ignored) {}
+        String ts = p.getString("history_ts_" + sensor, "");
+        String[] timeParts = ts.isEmpty() ? new String[0] : ts.split(",");
+        String lastTime = "زمان نامشخص";
+        if (timeParts.length > 0) try {
+            long stamp = Long.parseLong(timeParts[timeParts.length - 1].trim());
+            if (stamp > 0) lastTime = new java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.getDefault()).format(new java.util.Date(stamp));
+        } catch (Exception ignored) {}
+        if (min == Float.MAX_VALUE) target.setText("کمینه --°  •  بیشینه --°  •  منتظر ثبت دما");
+        else target.setText(String.format(java.util.Locale.getDefault(), "کمینه %.1f°  •  بیشینه %.1f°  •  %s", min, max, lastTime));
     }
 
     private String formatTime(long ms) {
@@ -359,27 +394,68 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() { handler.removeCallbacks(ticker); super.onDestroy(); }
 
     private class TemperatureChart extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); private final int sensor;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int sensor;
+        private final java.text.SimpleDateFormat timeFmt = new java.text.SimpleDateFormat("MM/dd HH:mm", java.util.Locale.getDefault());
         TemperatureChart(Context context, int which) { super(context); sensor = which; setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
+
         @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas); float w = getWidth(), h = getHeight();
-            paint.setColor(0xff293d58); paint.setStrokeWidth(dp(1));
-            for (int i = 1; i < 4; i++) canvas.drawLine(0, h * i / 4f, w, h * i / 4f, paint);
-            String history = AppState.prefs(getContext()).getString("history_" + sensor, "");
-            String[] values = history.isEmpty() ? new String[0] : history.split(","); ArrayList<Float> nums = new ArrayList<>();
-            for (String value : values) try { nums.add(Float.parseFloat(value)); } catch (Exception ignored) {}
-            if (nums.size() < 2) {
-                paint.setColor(0xff8295ae); paint.setTextSize(dp(11)); canvas.drawText("برای نمایش نمودار، چند بار وضعیت دما را دریافت کنید", dp(5), h / 2f, paint); return;
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            float left = dp(42), right = dp(10), top = dp(12), bottom = dp(34);
+            float cw = Math.max(1, w - left - right), ch = Math.max(1, h - top - bottom);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xff111f34); canvas.drawRoundRect(left, top, w-right, h-bottom, dp(9), dp(9), paint);
+
+            SharedPreferences prefs = AppState.prefs(getContext());
+            String raw = prefs.getString("history_" + sensor, "");
+            String[] vals = raw.isEmpty() ? new String[0] : raw.split(",");
+            String tsRaw = prefs.getString("history_ts_" + sensor, "");
+            String[] times = tsRaw.isEmpty() ? new String[0] : tsRaw.split(",");
+            ArrayList<Float> nums = new ArrayList<>(); ArrayList<Long> stamps = new ArrayList<>();
+            for (int i=0;i<vals.length;i++) try {
+                nums.add(Float.parseFloat(vals[i].trim()));
+                long stamp = i < times.length ? Long.parseLong(times[i].trim()) : 0L; stamps.add(stamp);
+            } catch (Exception ignored) {}
+
+            if (nums.isEmpty()) {
+                paint.setColor(0xff8295ae); paint.setTextSize(dp(11)); paint.setTextAlign(Paint.Align.CENTER);
+                canvas.drawText("پس از دریافت دستی دما، نمودار در این قسمت ثبت می‌شود", w/2f, h/2f, paint); return;
             }
-            float min = nums.get(0), max = nums.get(0); for (float v : nums) { min = Math.min(min, v); max = Math.max(max, v); }
-            if (max - min < .1f) { max += 1f; min -= 1f; }
-            paint.setColor(sensor == 1 ? 0xff48d2bb : 0xffffbd68); paint.setStrokeWidth(dp(2.6f)); paint.setStrokeCap(Paint.Cap.ROUND);
-            for (int i = 0; i < nums.size() - 1; i++) {
-                float x1 = w * i / (nums.size() - 1f), x2 = w * (i + 1) / (nums.size() - 1f);
-                float y1 = h - dp(9) - (nums.get(i) - min) / (max - min) * (h - dp(18));
-                float y2 = h - dp(9) - (nums.get(i + 1) - min) / (max - min) * (h - dp(18));
-                canvas.drawLine(x1, y1, x2, y2, paint);
+            float min=nums.get(0), max=nums.get(0);
+            for(float v:nums){min=Math.min(min,v);max=Math.max(max,v);}
+            if(max-min<0.5f){max+=1f;min-=1f;} else {float pad=(max-min)*.12f;max+=pad;min-=pad;}
+
+            paint.setStrokeWidth(dp(1)); paint.setColor(0xff2b3d56);
+            for(int i=0;i<=4;i++){
+                float y=top+ch*i/4f; canvas.drawLine(left,y,w-right,y,paint);
+            }
+            paint.setTextSize(dp(9)); paint.setTextAlign(Paint.Align.RIGHT); paint.setColor(0xff91a4bd);
+            for(int i=0;i<=4;i++){
+                float v=max-(max-min)*i/4f; float y=top+ch*i/4f+dp(3);
+                canvas.drawText(String.format(java.util.Locale.getDefault(),"%.1f°",v),left-dp(6),y,paint);
+            }
+            float[] xs=new float[nums.size()], ys=new float[nums.size()];
+            for(int i=0;i<nums.size();i++){
+                xs[i]=left+(nums.size()==1?cw/2f:cw*i/(nums.size()-1f));
+                ys[i]=top+ch-(nums.get(i)-min)/(max-min)*ch;
+            }
+            android.graphics.Path area=new android.graphics.Path(); area.moveTo(xs[0],top+ch); area.lineTo(xs[0],ys[0]);
+            for(int i=1;i<xs.length;i++) area.lineTo(xs[i],ys[i]); area.lineTo(xs[xs.length-1],top+ch); area.close();
+            paint.setShader(new android.graphics.LinearGradient(0,top,0,top+ch,sensor==1?0x5548d2bb:0x55ffbd68,0x00111f34,android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawPath(area,paint); paint.setShader(null);
+            paint.setColor(sensor==1?0xff48d2bb:0xffffbd68); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(dp(2.8f)); paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND);
+            android.graphics.Path line=new android.graphics.Path(); line.moveTo(xs[0],ys[0]); for(int i=1;i<xs.length;i++) line.lineTo(xs[i],ys[i]); canvas.drawPath(line,paint);
+            paint.setStyle(Paint.Style.FILL);
+            for(int i=0;i<xs.length;i++){ if(i==0||i==xs.length-1||i%Math.max(1,xs.length/5)==0){paint.setColor(0xffeaf6ff);canvas.drawCircle(xs[i],ys[i],dp(3.2f),paint);paint.setColor(sensor==1?0xff48d2bb:0xffffbd68);canvas.drawCircle(xs[i],ys[i],dp(1.8f),paint);} }
+
+            paint.setTextSize(dp(8)); paint.setTextColor(0xff91a4bd); paint.setTextAlign(Paint.Align.CENTER);
+            int[] indexes = nums.size()==1 ? new int[]{0} : new int[]{0,nums.size()/2,nums.size()-1};
+            for(int idx:indexes){
+                String label = stamps.get(idx)>0 ? timeFmt.format(new java.util.Date(stamps.get(idx))) : "قدیمی";
+                canvas.drawText(label,xs[idx],h-dp(10),paint);
             }
         }
     }
+
 }

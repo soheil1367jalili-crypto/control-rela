@@ -135,13 +135,28 @@ final class AppState {
         e.putString("temp_" + sensor, value);
         String old = p.getString("history_" + sensor, "");
         String[] parts = old.isEmpty() ? new String[0] : old.split(",");
+        String oldTimes = p.getString("history_ts_" + sensor, "");
+        String[] timeParts = oldTimes.isEmpty() ? new String[0] : oldTimes.split(",");
         List<String> values = new ArrayList<>();
-        for (String part : parts) if (!part.trim().isEmpty()) values.add(part.trim());
+        List<String> times = new ArrayList<>();
+        for (int i = 0; i < parts.length; i++) {
+            if (!parts[i].trim().isEmpty()) {
+                values.add(parts[i].trim());
+                // Older samples have no known timestamp; keep them explicitly marked as legacy.
+                times.add(i < timeParts.length ? timeParts[i].trim() : "0");
+            }
+        }
         values.add(value);
-        while (values.size() > 20) values.remove(0);
+        times.add(Long.toString(System.currentTimeMillis()));
+        while (values.size() > 20) { values.remove(0); times.remove(0); }
         StringBuilder joined = new StringBuilder();
-        for (String v : values) { if (joined.length() > 0) joined.append(','); joined.append(v); }
+        StringBuilder joinedTimes = new StringBuilder();
+        for (int i = 0; i < values.size(); i++) {
+            if (joined.length() > 0) { joined.append(','); joinedTimes.append(','); }
+            joined.append(values.get(i)); joinedTimes.append(times.get(i));
+        }
         e.putString("history_" + sensor, joined.toString());
+        e.putString("history_ts_" + sensor, joinedTimes.toString());
     }
 
     private static boolean containsAny(String s, String... values) {
