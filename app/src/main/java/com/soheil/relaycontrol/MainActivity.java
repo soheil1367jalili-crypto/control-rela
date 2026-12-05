@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout card() {
         LinearLayout c = vertical(); c.setPadding(dp(16), dp(15), dp(16), dp(15));
-        c.setBackground(shape(0xff182c45, 0xff0b192c, 0xff385875)); c.setElevation(dp(6));
+        c.setBackground(shape(cardTop, cardBottom, 0xff304763)); c.setElevation(dp(5));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(12);
         root.addView(c, lp); return c;
     }
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         loadSettings();
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true);
         root = vertical(); root.setPadding(dp(16), dp(16), dp(16), dp(30));
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff050d19, 0xff0b192b, 0xff050b14}));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff081326, 0xff0b172b, 0xff07101f}));
         scroll.addView(root); setContentView(scroll);
         buildScreen(); requestSmsPermissions(); AppState.restoreTimers(this); handler.post(ticker);
     }
@@ -135,113 +135,79 @@ public class MainActivity extends Activity {
     }
 
     private void buildScreen() {
-        LinearLayout hero = vertical(); hero.setPadding(dp(18), dp(19), dp(18), dp(18));
-        hero.setBackground(shape(0xff173b59, 0xff091a30, 0xffd6a85b)); hero.setElevation(dp(11));
-        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(-1, -2); heroLp.bottomMargin = dp(13); root.addView(hero, heroLp);
-        TextView eyebrow = text("◆  INDUSTRIAL AUTOMATION  /  SIM800L", 10, 0xffffc875); eyebrow.setLetterSpacing(.16f); hero.addView(eyebrow);
-        TextView title = text("مرکز فرمان رله", 28, Color.WHITE); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); title.setPadding(0, dp(5), 0, dp(2)); hero.addView(title);
-        TextView subtitle = text("SMART POWER  •  MONITORING  •  CONTROL", 10, 0xff9bbbd0); hero.addView(subtitle);
-        addGap(hero, 13);
-        LinearLayout heroStatus = horizontal();
-        TextView dot = text("●", 14, 0xff54d6a5); dot.setGravity(Gravity.CENTER); heroStatus.addView(dot, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        TextView statusText = text("ارتباط از طریق پیامک", 12, 0xffd9e8f5); heroStatus.addView(statusText);
-        hero.addView(heroStatus);
+        // Premium industrial dashboard: deep black/navy, electric cyan and amber accents.
+        LinearLayout hero = horizontal(); hero.setPadding(dp(14), dp(14), dp(14), dp(14));
+        hero.setBackground(shape(0xff071b32, 0xff020914, 0xff168ed4)); hero.setElevation(dp(8));
+        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(-1, -2); heroLp.bottomMargin=dp(12); root.addView(hero,heroLp);
+        TextView mark=text("⌂\n⌁",25,0xff35cfff); mark.setGravity(Gravity.CENTER); mark.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        mark.setBackground(shape(0xff102f50,0xff061629,0xff168bdb)); hero.addView(mark,new LinearLayout.LayoutParams(dp(58),dp(58)));
+        LinearLayout brand=vertical(); LinearLayout.LayoutParams brandLp=new LinearLayout.LayoutParams(0,-2,1); brandLp.leftMargin=dp(12); hero.addView(brand,brandLp);
+        TextView title=text("RELAY CONTROL",21,Color.WHITE); title.setTypeface(Typeface.DEFAULT,Typeface.BOLD); title.setLetterSpacing(.035f); brand.addView(title);
+        brand.addView(text("SMART HOME  •  SMART CONTROL",9,0xff83cce8));
+        TextView connected=text("●  متصل\nبرد آماده",11,0xff55ef83); connected.setGravity(Gravity.CENTER); hero.addView(connected,new LinearLayout.LayoutParams(dp(78),dp(52)));
 
-        LinearLayout device = card();
-        LinearLayout deviceTop = horizontal();
-        TextView deviceTitle = text("اتصال به دستگاه", 16, Color.WHITE); deviceTitle.setTypeface(null, Typeface.BOLD);
-        deviceTop.addView(deviceTitle, new LinearLayout.LayoutParams(0, -2, 1));
-        Button phoneButton = button("ویرایش شماره", 0xff315577); deviceTop.addView(phoneButton, new LinearLayout.LayoutParams(-2, dp(40)));
-        device.addView(deviceTop); phoneButton.setOnClickListener(v -> editPhone());
-        phoneView = text("", 13, 0xffd3e2f1); phoneView.setPadding(0, dp(9), 0, 0); device.addView(phoneView);
-        savePhoneButton = button("▣   ثبت شماره در حافظه برد", 0xff26364d);
-        Button savePhoneToBoard = savePhoneButton;
-        LinearLayout.LayoutParams savePhoneLp = new LinearLayout.LayoutParams(-1, dp(43)); savePhoneLp.topMargin = dp(10);
-        device.addView(savePhoneToBoard, savePhoneLp); registerSmsButton(savePhoneToBoard);
-        savePhoneToBoard.setOnClickListener(v -> sendSms("#RSFN"));
-        cooldownView = text("", 12, 0xff8de0b7); cooldownView.setPadding(0, dp(7), 0, 0); device.addView(cooldownView);
+        LinearLayout device=card(); device.setBackground(shape(0xff071b30,0xff030a15,0xff087bc0));
+        LinearLayout tempRow=horizontal(); device.addView(tempRow);
+        LinearLayout t1=vertical(); t1.setGravity(Gravity.CENTER); t1.setPadding(dp(8),dp(9),dp(8),dp(9)); t1.setBackground(shape(0xff102d4c,0xff07172a,0xff176eaa));
+        LinearLayout t2=vertical(); t2.setGravity(Gravity.CENTER); t2.setPadding(dp(8),dp(9),dp(8),dp(9)); t2.setBackground(shape(0xff102d4c,0xff07172a,0xff176eaa));
+        tempRow.addView(t1,new LinearLayout.LayoutParams(0,dp(112),1));
+        TextView gauge=text("◉\n🌡",26,0xff28cfff); gauge.setGravity(Gravity.CENTER); tempRow.addView(gauge,new LinearLayout.LayoutParams(dp(92),dp(112)));
+        tempRow.addView(t2,new LinearLayout.LayoutParams(0,dp(112),1));
+        temp1View=text("-- °C",23,Color.WHITE); temp1View.setGravity(Gravity.CENTER); temp1View.setTypeface(null,Typeface.BOLD); t1.addView(text("🌡  T1",11,0xff62dfff)); t1.addView(temp1View);
+        temp1Stats=text("کمینه --  •  بیشینه --",9,muted); temp1Stats.setGravity(Gravity.CENTER); t1.addView(temp1Stats);
+        temp2View=text("-- °C",23,Color.WHITE); temp2View.setGravity(Gravity.CENTER); temp2View.setTypeface(null,Typeface.BOLD); t2.addView(text("🌡  T2",11,0xffffbd62)); t2.addView(temp2View);
+        temp2Stats=text("کمینه --  •  بیشینه --",9,muted); temp2Stats.setGravity(Gravity.CENTER); t2.addView(temp2Stats);
+        addGap(device,10);
+        TextView trend=text("روند تغییرات دما       ● T1       ● T2",13,Color.WHITE); trend.setTypeface(null,Typeface.BOLD); device.addView(trend);
+        chart1=new TemperatureChart(this,1); LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,dp(142)); clp.topMargin=dp(4); device.addView(chart1,clp);
+        chart2=new TemperatureChart(this,2); LinearLayout.LayoutParams c2lp=new LinearLayout.LayoutParams(-1,dp(142)); c2lp.topMargin=dp(4); device.addView(chart2,c2lp);
+        Button status=button("↻   دریافت دستی وضعیت و دما",0xff075b91); LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(-1,dp(44)); stp.topMargin=dp(8); device.addView(status,stp); registerSmsButton(status); status.setOnClickListener(v->sendSms("#RAVZ"));
 
-        addSectionTitle("کنترل گروهی", "فرمان هم‌زمان برای رله‌های ۱ و ۲");
-        LinearLayout group = card(); LinearLayout groupRow = horizontal();
-        groupOnButton = button("⏻   روشن کردن هر دو", 0xff26364d);
-        groupOffButton = button("◯   خاموش کردن هر دو", 0xff26364d);
-        Button allOn = groupOnButton, allOff = groupOffButton;
-        groupRow.addView(allOn, new LinearLayout.LayoutParams(0, dp(48), 1));
-        View spacer = new View(this); groupRow.addView(spacer, new LinearLayout.LayoutParams(dp(9), 1));
-        groupRow.addView(allOff, new LinearLayout.LayoutParams(0, dp(48), 1)); group.addView(groupRow);
-        registerSmsButton(allOn); registerSmsButton(allOff);
-        allOn.setOnClickListener(v -> sendSms("#RAON")); allOff.setOnClickListener(v -> sendSms("#RAOF"));
+        addSectionTitle("کنترل خروجی‌ها", "وضعیت کلیدها فقط با تأیید پیامکی برد تغییر می‌کند");
+        relayContainer=vertical(); root.addView(relayContainer); buildRelayCards();
+        addSectionTitle("کنترل گروهی", "روشن یا خاموش کردن هم‌زمان رله‌های ۱ و ۲");
+        LinearLayout group=card(); LinearLayout groupRow=horizontal(); group.addView(groupRow);
+        groupOnButton=button("⏻  روشن کردن هر دو",0xff102c46); groupOffButton=button("◯  خاموش کردن هر دو",0xff102c46);
+        groupRow.addView(groupOnButton,new LinearLayout.LayoutParams(0,dp(48),1)); View gs=new View(this); groupRow.addView(gs,new LinearLayout.LayoutParams(dp(8),1)); groupRow.addView(groupOffButton,new LinearLayout.LayoutParams(0,dp(48),1));
+        registerSmsButton(groupOnButton); registerSmsButton(groupOffButton); groupOnButton.setOnClickListener(v->sendSms("#RAON")); groupOffButton.setOnClickListener(v->sendSms("#RAOF"));
 
-        addSectionTitle("خروجی‌های دستگاه", "وضعیت فقط پس از دریافت پیام تأیید برد به‌روزرسانی می‌شود");
-        relayContainer = vertical(); root.addView(relayContainer); buildRelayCards();
+        addSectionTitle("حافظه و شماره دستگاه", "تأیید وضعیت فقط پس از پاسخ واقعی برد");
+        LinearLayout mem=horizontal(); mem.setPadding(dp(12),dp(12),dp(12),dp(12)); mem.setBackground(shape(0xff082744,0xff041426,0xff087bc0)); LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(-1,-2); mlp.bottomMargin=dp(10); root.addView(mem,mlp);
+        LinearLayout memInfo=vertical(); mem.addView(memInfo,new LinearLayout.LayoutParams(0,-2,1)); memoryView=text("حافظه: نامشخص",14,0xff5fe0ff); memInfo.addView(memoryView);
+        memoryOnButton=button("فعال‌سازی حافظه",0xff102c46); memoryOffButton=button("غیرفعال‌سازی",0xff102c46); memInfo.addView(memoryOnButton); memInfo.addView(memoryOffButton); registerSmsButton(memoryOnButton); registerSmsButton(memoryOffButton); memoryOnButton.setOnClickListener(v->sendSms("#RAMO")); memoryOffButton.setOnClickListener(v->sendSms("#RAMF"));
+        LinearLayout saveBox=vertical(); saveBox.setPadding(dp(10),0,0,0); mem.addView(saveBox,new LinearLayout.LayoutParams(0,-2,1));
+        Button edit=button("ویرایش شماره",0xff16466b); saveBox.addView(edit); edit.setOnClickListener(v->editPhone());
+        phoneView=text("شماره: --",10,0xffc7d9ed); saveBox.addView(phoneView);
+        savePhoneButton=button("▣  ذخیره شماره در برد",0xff102c46); LinearLayout.LayoutParams svp=new LinearLayout.LayoutParams(-1,dp(48)); svp.topMargin=dp(5); saveBox.addView(savePhoneButton,svp); registerSmsButton(savePhoneButton); savePhoneButton.setOnClickListener(v->sendSms("#RSFN"));
+        cooldownView=text("آماده ارسال فرمان",11,0xff77e8ae); cooldownView.setPadding(dp(4),dp(7),dp(4),0); root.addView(cooldownView);
 
-        addSectionTitle("پایش دما", "به‌روزرسانی کاملاً دستی؛ آخرین ۲۰ نمونه در نمودار ذخیره می‌شود");
-        LinearLayout temps = card();
-        temp1View = text("", 22, Color.WHITE); temp1View.setTypeface(null, Typeface.BOLD); temps.addView(temp1View);
-        temp1Stats = text("کمینه --°  •  بیشینه --°  •  آخرین ثبت --", 10, muted); temp1Stats.setPadding(0, dp(3), 0, 0); temps.addView(temp1Stats);
-        chart1 = new TemperatureChart(this, 1); LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, dp(190)); chartLp.topMargin = dp(8); temps.addView(chart1, chartLp);
-        View divider = new View(this); divider.setBackgroundColor(0xff2a3e59); LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(-1, dp(1)); divLp.topMargin = dp(12); divLp.bottomMargin = dp(12); temps.addView(divider, divLp);
-        temp2View = text("", 22, Color.WHITE); temp2View.setTypeface(null, Typeface.BOLD); temps.addView(temp2View);
-        temp2Stats = text("کمینه --°  •  بیشینه --°  •  آخرین ثبت --", 10, muted); temp2Stats.setPadding(0, dp(3), 0, 0); temps.addView(temp2Stats);
-        chart2 = new TemperatureChart(this, 2); LinearLayout.LayoutParams chart2Lp = new LinearLayout.LayoutParams(-1, dp(190)); chart2Lp.topMargin = dp(8); temps.addView(chart2, chart2Lp);
-        Button status = button("↻   دریافت آخرین وضعیت و دماها", 0xff167aa4);
-        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(-1, dp(50)); statusLp.topMargin = dp(14); temps.addView(status, statusLp);
-        registerSmsButton(status); status.setOnClickListener(v -> sendSms("#RAVZ"));
-
-        addSectionTitle("حافظه دستگاه", "وضعیت حافظه پس از پاسخ برد نمایش داده می‌شود");
-        LinearLayout memory = card(); memoryView = text("وضعیت حافظه: نامشخص", 14, 0xffdce9f5); memory.addView(memoryView);
-        LinearLayout memoryRow = horizontal(); memoryRow.setPadding(0, dp(10), 0, 0);
-        memoryOnButton = button("●   فعال‌سازی حافظه", 0xff26364d); memoryOffButton = button("○   غیرفعال‌سازی حافظه", 0xff26364d);
-        memoryRow.addView(memoryOnButton, new LinearLayout.LayoutParams(0, dp(46), 1));
-        View gap = new View(this); memoryRow.addView(gap, new LinearLayout.LayoutParams(dp(8), 1));
-        memoryRow.addView(memoryOffButton, new LinearLayout.LayoutParams(0, dp(46), 1)); memory.addView(memoryRow);
-        registerSmsButton(memoryOnButton); registerSmsButton(memoryOffButton);
-        memoryOnButton.setOnClickListener(v -> sendSms("#RAMO")); memoryOffButton.setOnClickListener(v -> sendSms("#RAMF"));
-
-        addSectionTitle("تنظیمات", "شخصی‌سازی نام خروجی‌ها و سنسورها");
-        LinearLayout settings = card();
-        Button names = button("✎   ویرایش نام رله‌ها و سنسورها", 0xff315577);
-        settings.addView(names, new LinearLayout.LayoutParams(-1, dp(48))); names.setOnClickListener(v -> editNames());
-
-        addSectionTitle("آخرین پیام دریافتی", null);
-        LinearLayout last = card(); lastReplyView = text("هنوز پاسخی از برد دریافت نشده است", 12, 0xffb7c8dc); lastReplyView.setGravity(Gravity.RIGHT); last.addView(lastReplyView);
-        TextView foot = text("Relay Control  •  نسخه ۱.۱", 10, 0xff60758f); foot.setGravity(Gravity.CENTER); foot.setPadding(0, dp(7), 0, 0); root.addView(foot);
+        addSectionTitle("زمان‌بندی خاموشی", "۱ دقیقه تا ۴۸ ساعت؛ شروع پس از تأیید روشن‌شدن");
+        LinearLayout timers=card(); for(int i=0;i<2;i++){ final int r=i+1; Button tb=button("◷  تنظیم تایمر "+relayNames[i],0xff153e63); timers.addView(tb,new LinearLayout.LayoutParams(-1,dp(46))); timerButtons[i]=tb; tb.setOnClickListener(v->editTimer(r)); }
+        addSectionTitle("تنظیمات و اطلاعات", null); LinearLayout settings=card(); Button names=button("⚙  ویرایش نام رله‌ها و سنسورها",0xff16466b); settings.addView(names,new LinearLayout.LayoutParams(-1,dp(46))); names.setOnClickListener(v->editNames());
+        lastReplyView=text("آخرین پاسخ برد: هنوز پیامی دریافت نشده",11,muted); lastReplyView.setPadding(dp(8),dp(8),dp(8),dp(8)); settings.addView(lastReplyView);
+        TextView foot=text("⌂   HOME          ▥   HISTORY          ⚙   SETTINGS          ⓘ",10,0xff64bce8); foot.setGravity(Gravity.CENTER); foot.setPadding(0,dp(18),0,dp(8)); root.addView(foot);
     }
 
     private void registerSmsButton(Button b) { smsButtons.add(b); }
 
     private void buildRelayCards() {
         relayContainer.removeAllViews();
-        for (int i = 0; i < 4; i++) {
-            final int index = i;
-            LinearLayout c = vertical(); c.setPadding(dp(15), dp(14), dp(15), dp(14));
-            c.setBackground(shape(0xff172c44, 0xff0a1728, 0xffb18a51));
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2); cp.bottomMargin = dp(11); relayContainer.addView(c, cp);
-            LinearLayout heading = horizontal();
-            TextView number = text(String.format(java.util.Locale.US, "%02d", i + 1), 12, cyan);
-            number.setGravity(Gravity.CENTER); number.setBackground(shape(0xff183e59, 0xff142e49, 0));
-            heading.addView(number, new LinearLayout.LayoutParams(dp(38), dp(34)));
-            TextView name = text(relayNames[i], 16, Color.WHITE); name.setTypeface(null, Typeface.BOLD); name.setPadding(dp(10), 0, 0, 0);
-            heading.addView(name, new LinearLayout.LayoutParams(0, -2, 1)); c.addView(heading);
-            stateViews[i] = text(i < 2 ? "وضعیت: نامشخص" : "خروجی لحظه‌ای • پالس ۱ ثانیه", 11, muted);
-            stateViews[i].setPadding(0, dp(7), 0, dp(9)); c.addView(stateViews[i]);
-            LinearLayout controls = horizontal(); c.addView(controls);
-            if (i < 2) {
-                onButtons[i] = button("⏻   روشن", 0xff26364d); offButtons[i] = button("◯   خاموش", 0xff26364d);
-                controls.addView(onButtons[i], new LinearLayout.LayoutParams(0, dp(45), 1));
-                View g = new View(this); controls.addView(g, new LinearLayout.LayoutParams(dp(8), 1));
-                controls.addView(offButtons[i], new LinearLayout.LayoutParams(0, dp(45), 1));
-                onButtons[i].setOnClickListener(v -> sendSms(AppState.commandForRelay(index + 1, true)));
-                offButtons[i].setOnClickListener(v -> sendSms(AppState.commandForRelay(index + 1, false)));
-                registerSmsButton(onButtons[i]); registerSmsButton(offButtons[i]);
-                timerButtons[i] = button("◷   تنظیم تایمر خاموشی", 0xff344f70);
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(40)); tp.topMargin = dp(8); c.addView(timerButtons[i], tp);
-                timerButtons[i].setOnClickListener(v -> editTimer(index + 1));
-            } else {
-                onButtons[i] = button("ارسال پالس یک‌ثانیه‌ای", 0xff167aa4);
-                controls.addView(onButtons[i], new LinearLayout.LayoutParams(-1, dp(46)));
-                onButtons[i].setOnClickListener(v -> sendSms(AppState.commandForRelay(index + 1, true)));
-                registerSmsButton(onButtons[i]);
+        for (int rowIndex=0; rowIndex<2; rowIndex++) {
+            LinearLayout row=horizontal(); LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2); rp.bottomMargin=dp(8); relayContainer.addView(row,rp);
+            for (int col=0; col<2; col++) {
+                final int i=rowIndex*2+col; final int index=i;
+                LinearLayout c=vertical(); c.setGravity(Gravity.CENTER); c.setPadding(dp(8),dp(11),dp(8),dp(11));
+                c.setBackground(shape(0xff102b48,0xff030d1b,0xff087ab5));
+                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1); if(col==0) cp.rightMargin=dp(5); else cp.leftMargin=dp(5); row.addView(c,cp);
+                TextView heading=text("ϟ  "+relayNames[i],13,0xffe6f4ff); heading.setGravity(Gravity.CENTER); heading.setTypeface(null,Typeface.BOLD); c.addView(heading);
+                stateViews[i]=text(i<2?"وضعیت: نامشخص":"پالس یک‌ثانیه‌ای",10,muted); stateViews[i].setGravity(Gravity.CENTER); stateViews[i].setPadding(0,dp(7),0,dp(8)); c.addView(stateViews[i]);
+                if(i<2){
+                    onButtons[i]=button("⏻ روشن",0xff102c46); offButtons[i]=button("خاموش ◯",0xff102c46);
+                    c.addView(onButtons[i],new LinearLayout.LayoutParams(-1,dp(43))); LinearLayout.LayoutParams ofp=new LinearLayout.LayoutParams(-1,dp(43)); ofp.topMargin=dp(5); c.addView(offButtons[i],ofp);
+                    onButtons[i].setOnClickListener(v->sendSms(AppState.commandForRelay(index+1,true))); offButtons[i].setOnClickListener(v->sendSms(AppState.commandForRelay(index+1,false))); registerSmsButton(onButtons[i]); registerSmsButton(offButtons[i]);
+                } else {
+                    onButtons[i]=button("▶  PULSE 1s",0xff075b91); c.addView(onButtons[i],new LinearLayout.LayoutParams(-1,dp(48))); onButtons[i].setOnClickListener(v->sendSms(AppState.commandForRelay(index+1,true))); registerSmsButton(onButtons[i]);
+                }
             }
         }
     }
@@ -250,7 +216,7 @@ public class MainActivity extends Activity {
         EditText input = new EditText(this); input.setSingleLine(true); input.setInputType(InputType.TYPE_CLASS_PHONE); input.setText(phone);
         new AlertDialog.Builder(this).setTitle("شماره سیم‌کارت دستگاه").setView(input)
                 .setPositiveButton("ذخیره", (d, w) -> {
-                    phone = input.getText().toString().trim(); AppState.prefs(this).edit().putString("phone", phone).apply(); refreshAll();
+                    phone = input.getText().toString().trim(); AppState.prefs(this).edit().putString("phone", phone).putBoolean("phone_saved_on_board", false).apply(); refreshAll();
                 }).setNegativeButton("انصراف", null).show();
     }
 
@@ -308,9 +274,7 @@ public class MainActivity extends Activity {
         }
         try {
             SmsManager.getDefault().sendTextMessage(phone, null, command, null, null);
-            SharedPreferences.Editor sent = p.edit().putLong("lock_until", now + AppState.COOLDOWN_MS);
-            if ("#RSFN".equals(command)) sent.putBoolean("save_phone_confirmed", false);
-            sent.apply(); refreshAll();
+            p.edit().putLong("lock_until", now + AppState.COOLDOWN_MS).apply(); refreshAll();
             Toast.makeText(this, "فرمان ارسال شد؛ منتظر تأیید برد باشید", Toast.LENGTH_SHORT).show();
         } catch (Exception ex) { Toast.makeText(this, "ارسال پیامک ناموفق بود: " + ex.getMessage(), Toast.LENGTH_LONG).show(); }
     }
@@ -327,13 +291,12 @@ public class MainActivity extends Activity {
         if (phoneView == null) return;
         SharedPreferences p = AppState.prefs(this); phone = p.getString("phone", "");
         phoneView.setText("شماره دستگاه: " + (phone.isEmpty() ? "هنوز ثبت نشده" : phone));
-        boolean phoneSaved = p.getBoolean("save_phone_confirmed", false);
-        applyStateStyle(savePhoneButton, phoneSaved ? green : 0xff26364d, phoneSaved);
-        savePhoneButton.setText(phoneSaved ? "✓   شماره در حافظه برد ذخیره شد" : "▣   ثبت شماره در حافظه برد");
         long left = p.getLong("lock_until", 0L) - System.currentTimeMillis();
         boolean locked = left > 0;
         cooldownView.setText(locked ? "●  فرمان‌ها تا " + ((left + 999) / 1000) + " ثانیه دیگر قفل هستند" : "●  آماده دریافت فرمان جدید");
         cooldownView.setTextColor(locked ? 0xffffc477 : 0xff83e2b5);
+        boolean phoneSaved = p.getBoolean("phone_saved_on_board", false);
+        if (savePhoneButton != null) applyStateStyle(savePhoneButton, phoneSaved ? green : 0xff102c46, phoneSaved);
         for (Button b : smsButtons) { b.setEnabled(!locked); b.setAlpha(locked ? .42f : 1f); }
         for (int i = 0; i < 2; i++) {
             int state = p.getInt("relay_state_" + (i + 1), -1);

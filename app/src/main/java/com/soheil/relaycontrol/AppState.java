@@ -63,7 +63,7 @@ final class AppState {
         String normalized = normalize(raw);
         SharedPreferences p = prefs(c);
         SharedPreferences.Editor e = p.edit().putString("last_sms", raw);
-        if (normalized.contains("SAVE PHONE NUMBER")) e.putBoolean("save_phone_confirmed", true);
+        if (normalized.contains("SAVE PHONE NUMBER")) e.putBoolean("phone_saved_on_board", true);
 
         Integer r1 = relayState(normalized, 1);
         Integer r2 = relayState(normalized, 2);
