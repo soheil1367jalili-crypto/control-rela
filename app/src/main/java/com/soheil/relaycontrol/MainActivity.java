@@ -315,6 +315,9 @@ public class MainActivity extends Activity {
     }
 
     private void applyStateStyle(Button b, int color, boolean active) {
+        // Some optional controls are not present in the reference dashboard layout.
+        // Never style a view before it has been created.
+        if (b == null) return;
         int edge = !active ? 0xff40516a : (Color.red(color) > Color.green(color) ? 0xffff8c98 : 0xff8adbc9);
         b.setBackground(shape(color, darker(color), edge));
         b.setTextColor(active ? Color.WHITE : 0xffaebbd0);
