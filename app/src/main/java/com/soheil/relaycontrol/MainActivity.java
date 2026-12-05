@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private Button[] onButtons = new Button[4];
     private Button[] offButtons = new Button[4];
     private Button[] timerButtons = new Button[2];
-    private Button memoryOnButton, memoryOffButton, groupOnButton, groupOffButton;
+    private Button memoryOnButton, memoryOffButton, groupOnButton, groupOffButton, savePhoneButton;
     private TextView temp1Stats, temp2Stats;
     private final ArrayList<Button> smsButtons = new ArrayList<>();
     private TemperatureChart chart1, chart2;
@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
 
     private LinearLayout card() {
         LinearLayout c = vertical(); c.setPadding(dp(16), dp(15), dp(16), dp(15));
-        c.setBackground(shape(cardTop, cardBottom, 0xff304763)); c.setElevation(dp(5));
+        c.setBackground(shape(0xff182c45, 0xff0b192c, 0xff385875)); c.setElevation(dp(6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(12);
         root.addView(c, lp); return c;
     }
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         loadSettings();
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true);
         root = vertical(); root.setPadding(dp(16), dp(16), dp(16), dp(30));
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff081326, 0xff0b172b, 0xff07101f}));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff050d19, 0xff0b192b, 0xff050b14}));
         scroll.addView(root); setContentView(scroll);
         buildScreen(); requestSmsPermissions(); AppState.restoreTimers(this); handler.post(ticker);
     }
@@ -136,11 +136,11 @@ public class MainActivity extends Activity {
 
     private void buildScreen() {
         LinearLayout hero = vertical(); hero.setPadding(dp(18), dp(19), dp(18), dp(18));
-        hero.setBackground(shape(0xff1a4968, 0xff10233d, 0xff4384a4)); hero.setElevation(dp(9));
+        hero.setBackground(shape(0xff173b59, 0xff091a30, 0xffd6a85b)); hero.setElevation(dp(11));
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(-1, -2); heroLp.bottomMargin = dp(13); root.addView(hero, heroLp);
-        TextView eyebrow = text("SMART RELAY CONTROL", 10, 0xff8adcf0); eyebrow.setLetterSpacing(.16f); hero.addView(eyebrow);
-        TextView title = text("مرکز کنترل هوشمند", 26, Color.WHITE); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); title.setPadding(0, dp(5), 0, dp(2)); hero.addView(title);
-        TextView subtitle = text("مدیریت رله‌ها، پایش دما و زمان‌بندی دقیق", 12, 0xffc2d5e8); hero.addView(subtitle);
+        TextView eyebrow = text("◆  INDUSTRIAL AUTOMATION  /  SIM800L", 10, 0xffffc875); eyebrow.setLetterSpacing(.16f); hero.addView(eyebrow);
+        TextView title = text("مرکز فرمان رله", 28, Color.WHITE); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); title.setPadding(0, dp(5), 0, dp(2)); hero.addView(title);
+        TextView subtitle = text("SMART POWER  •  MONITORING  •  CONTROL", 10, 0xff9bbbd0); hero.addView(subtitle);
         addGap(hero, 13);
         LinearLayout heroStatus = horizontal();
         TextView dot = text("●", 14, 0xff54d6a5); dot.setGravity(Gravity.CENTER); heroStatus.addView(dot, new LinearLayout.LayoutParams(dp(24), dp(24)));
@@ -154,7 +154,8 @@ public class MainActivity extends Activity {
         Button phoneButton = button("ویرایش شماره", 0xff315577); deviceTop.addView(phoneButton, new LinearLayout.LayoutParams(-2, dp(40)));
         device.addView(deviceTop); phoneButton.setOnClickListener(v -> editPhone());
         phoneView = text("", 13, 0xffd3e2f1); phoneView.setPadding(0, dp(9), 0, 0); device.addView(phoneView);
-        Button savePhoneToBoard = button("✓   ثبت شماره در حافظه برد", 0xff0e8194);
+        savePhoneButton = button("▣   ثبت شماره در حافظه برد", 0xff26364d);
+        Button savePhoneToBoard = savePhoneButton;
         LinearLayout.LayoutParams savePhoneLp = new LinearLayout.LayoutParams(-1, dp(43)); savePhoneLp.topMargin = dp(10);
         device.addView(savePhoneToBoard, savePhoneLp); registerSmsButton(savePhoneToBoard);
         savePhoneToBoard.setOnClickListener(v -> sendSms("#RSFN"));
@@ -214,7 +215,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < 4; i++) {
             final int index = i;
             LinearLayout c = vertical(); c.setPadding(dp(15), dp(14), dp(15), dp(14));
-            c.setBackground(shape(cardTop, cardBottom, 0xff263c5a));
+            c.setBackground(shape(0xff172c44, 0xff0a1728, 0xffb18a51));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2); cp.bottomMargin = dp(11); relayContainer.addView(c, cp);
             LinearLayout heading = horizontal();
             TextView number = text(String.format(java.util.Locale.US, "%02d", i + 1), 12, cyan);
@@ -307,7 +308,9 @@ public class MainActivity extends Activity {
         }
         try {
             SmsManager.getDefault().sendTextMessage(phone, null, command, null, null);
-            p.edit().putLong("lock_until", now + AppState.COOLDOWN_MS).apply(); refreshAll();
+            SharedPreferences.Editor sent = p.edit().putLong("lock_until", now + AppState.COOLDOWN_MS);
+            if ("#RSFN".equals(command)) sent.putBoolean("save_phone_confirmed", false);
+            sent.apply(); refreshAll();
             Toast.makeText(this, "فرمان ارسال شد؛ منتظر تأیید برد باشید", Toast.LENGTH_SHORT).show();
         } catch (Exception ex) { Toast.makeText(this, "ارسال پیامک ناموفق بود: " + ex.getMessage(), Toast.LENGTH_LONG).show(); }
     }
@@ -324,6 +327,9 @@ public class MainActivity extends Activity {
         if (phoneView == null) return;
         SharedPreferences p = AppState.prefs(this); phone = p.getString("phone", "");
         phoneView.setText("شماره دستگاه: " + (phone.isEmpty() ? "هنوز ثبت نشده" : phone));
+        boolean phoneSaved = p.getBoolean("save_phone_confirmed", false);
+        applyStateStyle(savePhoneButton, phoneSaved ? green : 0xff26364d, phoneSaved);
+        savePhoneButton.setText(phoneSaved ? "✓   شماره در حافظه برد ذخیره شد" : "▣   ثبت شماره در حافظه برد");
         long left = p.getLong("lock_until", 0L) - System.currentTimeMillis();
         boolean locked = left > 0;
         cooldownView.setText(locked ? "●  فرمان‌ها تا " + ((left + 999) / 1000) + " ثانیه دیگر قفل هستند" : "●  آماده دریافت فرمان جدید");
