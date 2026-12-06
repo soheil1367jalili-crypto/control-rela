@@ -2,9 +2,14 @@ package com.soheil.relaycontrol;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.provider.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +43,7 @@ final class AppState {
         long when = Math.max(System.currentTimeMillis() + 1000L, endAt);
         if (android.os.Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
         else am.set(AlarmManager.RTC_WAKEUP, when, pi);
+        showTimerNotification(c, relay, when);
     }
 
     static void cancelAutoOff(Context c, int relay) {
@@ -54,9 +60,21 @@ final class AppState {
         long now = System.currentTimeMillis();
         for (int relay = 1; relay <= 2; relay++) {
             long end = p.getLong("timer_end_" + relay, 0L);
-            if (end > 0) scheduleAutoOff(c, relay, Math.max(end, now + 1000L));
+            if (end > 0 && p.getBoolean("timer_enabled_"+relay,false)) scheduleAutoOff(c, relay, Math.max(end, now + 1000L));
         }
     }
+
+    static void showTimerNotification(Context c, int relay, long endAt) {
+        NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE); if(nm==null)return;
+        String channel="relay_timers";
+        if(android.os.Build.VERSION.SDK_INT>=26){ NotificationChannel ch=new NotificationChannel(channel,"اعلان تایمر رله‌ها",NotificationManager.IMPORTANCE_LOW); ch.setDescription("نمایش وضعیت تایمر خاموشی خودکار"); nm.createNotificationChannel(ch); }
+        Intent open=new Intent(c,MainActivity.class); PendingIntent content=PendingIntent.getActivity(c,relay,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+        String label="رله "+relay; String when=new java.text.SimpleDateFormat("HH:mm",Locale.getDefault()).format(new java.util.Date(endAt));
+        Notification.Builder b=android.os.Build.VERSION.SDK_INT>=26?new Notification.Builder(c,channel):new Notification.Builder(c);
+        b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("تایمر "+label+" فعال است").setContentText("خاموشی خودکار در ساعت "+when+" • برنامه می‌تواند بسته باشد").setContentIntent(content).setOngoing(true).setOnlyAlertOnce(true).setWhen(endAt).setShowWhen(true).setCategory(Notification.CATEGORY_ALARM);
+        try { nm.notify(5100+relay,b.build()); } catch (SecurityException ignored) {}
+    }
+    static void cancelTimerNotification(Context c,int relay){ NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE); if(nm!=null)nm.cancel(5100+relay); }
 
     static void handleReply(Context c, String raw) {
         if (raw == null || raw.trim().isEmpty()) return;
@@ -93,14 +111,15 @@ final class AppState {
             // A status reply while the relay is already ON must not restart its timer.
             if (oldState != 1) {
                 long duration = p.getLong("timer_duration_" + relay, 0L);
-                long end = duration > 0 ? System.currentTimeMillis() + duration : 0L;
+                boolean enabled = p.getBoolean("timer_enabled_"+relay,false);
+                long end = duration > 0 && enabled ? System.currentTimeMillis() + duration : 0L;
                 e.putLong("timer_end_" + relay, end);
                 if (end > 0) scheduleAutoOff(c, relay, end);
             }
         } else {
             e.putLong("timer_end_" + relay, 0L);
             e.putBoolean("auto_off_pending_" + relay, false);
-            cancelAutoOff(c, relay);
+            cancelAutoOff(c, relay); cancelTimerNotification(c, relay);
         }
     }
 
